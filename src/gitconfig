@@ -81,3 +81,5 @@
 # Include local config to override
 [include]
 	path = ~/.gitconfig.local
+[init]
+	defaultBranch = main
