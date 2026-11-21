@@ -1012,12 +1012,20 @@
   typeset -g POWERLEVEL9K_CONTEXT_FOREGROUND=3
   typeset -g POWERLEVEL9K_CONTEXT_BACKGROUND=0
 
+  # This must start with . if there is a domain suffix.
+  # Example: a host name of my.pc.example.com would be '.example.com'
+  typeset -g POWERLEVEL9K_CONTEXT_DOMAIN_SUFFIX=''
+  local full_host="$(print -P '%M')"
+  local stripped_host="${full_host%${POWERLEVEL9K_CONTEXT_DOMAIN_SUFFIX}}"
+
   # Context format when running with privileges: user@hostname.
-  typeset -g POWERLEVEL9K_CONTEXT_ROOT_TEMPLATE='%n@%m'
+  typeset -g POWERLEVEL9K_CONTEXT_ROOT_TEMPLATE="%n@${stripped_host}"
   # Context format when in SSH without privileges: user@hostname.
-  typeset -g POWERLEVEL9K_CONTEXT_{REMOTE,REMOTE_SUDO}_TEMPLATE='%n@%m'
+  typeset -g POWERLEVEL9K_CONTEXT_{REMOTE,REMOTE_SUDO}_TEMPLATE="%n@${stripped_host}"
   # Default context format (no privileges, no SSH): user@hostname.
-  typeset -g POWERLEVEL9K_CONTEXT_TEMPLATE='%n@%m'
+  typeset -g POWERLEVEL9K_CONTEXT_TEMPLATE="%n@${stripped_host}"
+
+  typeset -g POWERLEVEL9K_CONTEXT_CONTENT_EXPANSION='${P9K_CONTENT%${POWERLEVEL9K_CONTEXT_DOMAIN_SUFFIX}}'
 
   # Don't show context unless running with privileges or in SSH.
   # Tip: Remove the next line to always show context.
