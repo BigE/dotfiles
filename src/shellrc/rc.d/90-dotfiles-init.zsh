@@ -89,6 +89,10 @@ if [[ "$EG_VI_MODE" -eq 1 ]]; then
 	bindkey "^R" history-incremental-search-backward
 fi
 
+# Override Oh My Zsh's default %n@%m:%~ (which truncates at the first dot)
+# so the idle terminal title keeps subdomains while stripping EG_DOMAIN_SUFFIX
+ZSH_THEME_TERM_TITLE_IDLE="%n@${${(%):-%M}%${EG_DOMAIN_SUFFIX:-}}:%~"
+
 # Theme settings (powerlevel10k) are now in the p10k.zsh file
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [ -f "${HOME}/.p10k.zsh" ] && source "${HOME}/.p10k.zsh"

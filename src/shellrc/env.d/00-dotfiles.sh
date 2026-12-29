@@ -33,4 +33,6 @@ if [ -n "$OSTYPE" ] && expr "$OSTYPE" : 'darwin' > /dev/null; then
 	fi
 fi
 
+[ -z "$EG_DOMAIN_SUFFIX" ] && export EG_DOMAIN_SUFFIX=""
+
 # vim: filetype=sh

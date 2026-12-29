@@ -1014,7 +1014,7 @@
 
   # This must start with . if there is a domain suffix.
   # Example: a host name of my.pc.example.com would be '.example.com'
-  typeset -g POWERLEVEL9K_CONTEXT_DOMAIN_SUFFIX=''
+  typeset -g POWERLEVEL9K_CONTEXT_DOMAIN_SUFFIX="${EG_DOMAIN_SUFFIX:-}"
   local full_host="$(print -P '%M')"
   local stripped_host="${full_host%${POWERLEVEL9K_CONTEXT_DOMAIN_SUFFIX}}"
 
