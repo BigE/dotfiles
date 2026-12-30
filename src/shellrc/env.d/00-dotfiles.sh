@@ -33,6 +33,21 @@ if [ -n "$OSTYPE" ] && expr "$OSTYPE" : 'darwin' > /dev/null; then
 	fi
 fi
 
+# This is used with zsh/p10k and tmux for the hostname display. If a suffix is
+# set, it will be stripped from the hostname.
 [ -z "$EG_DOMAIN_SUFFIX" ] && export EG_DOMAIN_SUFFIX=""
+
+# Layer dotfiles Powerline defaults below local overrides in ~/.config/powerline.
+# Preserve /etc/xdg when XDG_CONFIG_DIRS is unset per the XDG spec.
+case ":${XDG_CONFIG_DIRS:-}:" in
+	*":${HOME}/.config/dotfiles:"*) ;;
+	*)
+		if [ -n "$XDG_CONFIG_DIRS" ]; then
+			export XDG_CONFIG_DIRS="${HOME}/.config/dotfiles:${XDG_CONFIG_DIRS}"
+		else
+			export XDG_CONFIG_DIRS="${HOME}/.config/dotfiles:/etc/xdg"
+		fi
+		;;
+esac
 
 # vim: filetype=sh

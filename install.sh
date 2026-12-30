@@ -149,25 +149,42 @@ fi
 
 if [ "$EG_ENABLE_POWERLINE" -eq 1 ]; then
     echo "$EG_ACTION powerline config"
-    if [ ! -d "$HOME"/.config/powerline/colorschemes/tmux/ ]; then
+    POWERLINE_DIR="$HOME/.config/dotfiles/powerline"
+    if [ ! -d "$POWERLINE_DIR/colorschemes/tmux/" ]; then
         echo "creating powerline colorschemes folder"
-        mkdir -p "$HOME"/.config/powerline/colorschemes/tmux/
+        mkdir -p "$POWERLINE_DIR/colorschemes/tmux/"
     fi
 
-    if [ ! -d "$HOME"/.config/powerline/themes/tmux/ ]; then
+    if [ ! -d "$POWERLINE_DIR/themes/tmux/" ]; then
         echo "creating powerline theme folder"
-        mkdir -p "$HOME"/.config/powerline/themes/tmux/
+        mkdir -p "$POWERLINE_DIR/themes/tmux/"
     fi
 
-    if [ ! -d "$HOME"/.config/powerline/segments/ ]; then
+    if [ ! -d "$POWERLINE_DIR/segments/" ]; then
         echo "creating powerline segments folder"
-        mkdir -p "$HOME"/.config/powerline/segments/
+        mkdir -p "$POWERLINE_DIR/segments/"
     fi
 
-    install_files "$HOME"/.config/powerline/config.json "$SRC_DIR"/config/powerline/config.json
-    install_files "$HOME"/.config/powerline/colorschemes/tmux/ "$SRC_DIR"/config/powerline/colorschemes/tmux/*.json
-    install_files "$HOME"/.config/powerline/themes/tmux/ "$SRC_DIR"/config/powerline/themes/tmux/*.json
-    install_files "$HOME"/.config/powerline/segments/ "$SRC_DIR"/config/powerline/segments/custom_arch_updates.py
+    install_files "$POWERLINE_DIR/config.json" "$SRC_DIR/config/powerline/config.json"
+    install_files "$POWERLINE_DIR/colorschemes/tmux/" "$SRC_DIR"/config/powerline/colorschemes/tmux/*.json
+    install_files "$POWERLINE_DIR/themes/tmux/" "$SRC_DIR"/config/powerline/themes/tmux/*.json
+    install_files "$POWERLINE_DIR/segments/" "$SRC_DIR/config/powerline/segments/custom_arch_updates.py"
+
+    # Warn about legacy symlinks in ~/.config/powerline that could shadow the new layer
+    for old_link in \
+        "$HOME/.config/powerline/config.json" \
+        "$HOME/.config/powerline/colorschemes/tmux/"*.json \
+        "$HOME/.config/powerline/themes/tmux/"*.json \
+        "$HOME/.config/powerline/segments/custom_arch_updates.py"
+    do
+        [ -L "$old_link" ] || continue
+        old_target=$(readlink "$old_link" 2>/dev/null)
+        case "$old_target" in
+            "$SRC_DIR/config/powerline/"*)
+                echo "WARNING: legacy symlink $old_link -> $old_target should be removed"
+            ;;
+        esac
+    done
 fi
 
 if [ "$EG_ENABLE_TMUX" -eq 1 ]; then
