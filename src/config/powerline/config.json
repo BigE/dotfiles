@@ -1,0 +1,13 @@
+{
+	"common": {
+		"paths": [
+			"~/.config/powerline/segments",
+			"~/.config/dotfiles/powerline/segments"
+		]
+	},
+	"ext": {
+		"tmux": {
+			"theme": "default"
+		}
+	}
+}
