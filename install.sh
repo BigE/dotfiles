@@ -1,22 +1,25 @@
 #!/bin/sh
 
-DIR="$( cd "$( dirname "$0" )" && pwd )"
+DIR="$( CDPATH= cd -- "$( dirname -- "$0" )" && pwd )"
 # Yes, I am slef, not self
 SLEF=$(basename "$0")
 USAGE="
-$SLEF [-h|--help] [--disable-bash] [--disable-git] [--disable-powerline]
-$(printf %${#SLEF}s '') [--disable-tmux] [--disable-zsh]
+$SLEF [-h|--help] [--copy] [--disable-bash] [--disable-git] [--disable-p10k]
+$(printf %${#SLEF}s '') [--disable-powerline] [--disable-tmux] [--disable-zsh]
 
 Simple installer script for my dotfiles. By default all options are enabled and
-linked unless they are explicitly disabled. Please view the README.md or view
-the project at https://github.com/BigE/dotfiles for more details.
+linked unless --copy is specified or they are explicitly disabled. Please view
+the README.md or view the project at https://github.com/BigE/dotfiles for more
+details.
 
     -h|--help           Display this message and exit
-    --disable-bash      Disable linking of bash specific scripts
-    --disable-git       Disable linking of git configuration files
-    --disable-powerline Disable linking of the powerline config
-    --disable-tmux      Disable linking of the tmux config
-    --disable-zsh       Disable linking of zsh specific scripts
+    --copy              Copy files instead of linking them
+    --disable-bash      Disable installing of bash specific scripts
+    --disable-git       Disable installing of git configuration files
+    --disable-p10k      Disable installing of p10k config
+    --disable-powerline Disable installing of the powerline config
+    --disable-tmux      Disable installing of the tmux config
+    --disable-zsh       Disable installing of zsh specific scripts
 "
 
 if [ "$PWD" != "$DIR" ]
@@ -30,12 +33,40 @@ fi
 SRC_DIR="${DIR}/src"
 
 # default options
+EG_ACTION="linking"
+EG_COPY=0
 EG_ENABLE_BASH=1
 EG_ENABLE_GIT=1
+EG_ENABLE_P10K=1
 EG_ENABLE_POWERLINE=1
 EG_ENABLE_TMUX=1
 EG_ENABLE_VIM=1
 EG_ENABLE_ZSH=1
+
+install_files() {
+    dest="$1"
+    shift
+    for src in "$@"; do
+        [ -e "$src" ] || [ -L "$src" ] || continue
+        if [ -d "$dest" ]; then
+            target="${dest%/}/$(basename "$src")"
+        else
+            target="$dest"
+        fi
+
+        if [ "$EG_COPY" -eq 1 ]; then
+            [ -L "$target" ] && rm -f "$target"
+            cp -RPf "$src" "$dest"
+        else
+            [ -L "$target" ] && rm -f "$target"
+            if [ -d "$target" ] && [ -d "$src" ]; then
+                echo "WARNING: $target is a real directory; skipping symlink"
+                continue
+            fi
+            ln -sf "$src" "$target"
+        fi
+    done
+}
 
 for arg in "$@"; do
     case "$arg" in
@@ -43,11 +74,18 @@ for arg in "$@"; do
             echo "$USAGE"
             exit 0;
         ;;
+        --copy)
+            EG_ACTION="copying"
+            EG_COPY=1
+        ;;
         --disable-bash)
             EG_ENABLE_BASH=0
         ;;
         --disable-git)
             EG_ENABLE_GIT=0
+        ;;
+        --disable-p10k)
+            EG_ENABLE_P10K=0
         ;;
         --disable-powerline)
             EG_ENABLE_POWERLINE=0
@@ -69,46 +107,48 @@ done
 # ensure we're up to date
 git submodule update --init
 
-if [ $EG_ENABLE_BASH -eq 1 ] || [ $EG_ENABLE_ZSH -eq 1 ]; then
+if [ "$EG_ENABLE_BASH" -eq 1 ] || [ "$EG_ENABLE_ZSH" -eq 1 ]; then
     echo "checking for .shellrc and subdirs"
     [ -d "$HOME/.shellrc" ] || (echo "creating $HOME/.shellrc" && mkdir "$HOME/.shellrc")
     [ -d "$HOME/.shellrc/env.d" ] || (echo "creating $HOME/.shellrc/env.d" && mkdir "$HOME/.shellrc/env.d")
     [ -d "$HOME/.shellrc/login.d" ] || (echo "creating $HOME/.shellrc/login.d" && mkdir "$HOME/.shellrc/login.d")
     [ -d "$HOME/.shellrc/rc.d" ] || (echo "creating $HOME/.shellrc/rc.d" && mkdir "$HOME/.shellrc/rc.d")
-    echo "linking common shell files"
-    ln -sf "$SRC_DIR"/shellrc/env.d/*.sh "$HOME/.shellrc/env.d/"
-    ln -sf "$SRC_DIR"/shellrc/login.d/*.sh "$HOME/.shellrc/login.d/"
-    ln -sf "$SRC_DIR"/shellrc/rc.d/*.sh "$HOME/.shellrc/rc.d/"
+    echo "$EG_ACTION common shell files"
+    install_files "$HOME/.shellrc/env.d/" "$SRC_DIR"/shellrc/env.d/*.sh
+    install_files "$HOME/.shellrc/login.d/" "$SRC_DIR"/shellrc/login.d/*.sh
+    install_files "$HOME/.shellrc/rc.d/" "$SRC_DIR"/shellrc/rc.d/*.sh
 fi
 
-if [ $EG_ENABLE_BASH -eq 1 ]; then
-    echo "linking bash shell files"
-    ln -sf "$SRC_DIR/bash_profile" "$HOME/.bash_profile"
-    ln -sf "$SRC_DIR/bashrc" "$HOME/.bashrc"
-    ln -sf "$SRC_DIR"/shellrc/env.d/*.bash "$HOME/.shellrc/env.d/"
-    #ln -sf "$SRC_DIR"/shellrc/login.d/*.bash "$HOME/.shellrc/login.d/"
-    ln -sf "$SRC_DIR"/shellrc/rc.d/*.bash "$HOME/.shellrc/rc.d/"
+if [ "$EG_ENABLE_BASH" -eq 1 ]; then
+    echo "$EG_ACTION bash shell files"
+    install_files "$HOME/.bash_profile" "$SRC_DIR/bash_profile"
+    install_files "$HOME/.bashrc" "$SRC_DIR/bashrc"
+    install_files "$HOME/.shellrc/env.d/" "$SRC_DIR"/shellrc/env.d/*.bash
+    #install_files "$HOME/.shellrc/login.d/" "$SRC_DIR"/shellrc/login.d/*.bash
+    install_files "$HOME/.shellrc/rc.d/" "$SRC_DIR"/shellrc/rc.d/*.bash
 fi
 
-if [ $EG_ENABLE_ZSH -eq 1 ]; then
-    echo "linking zsh shell files"
-    ln -sf "$SRC_DIR/p10k.zsh" "$HOME/.p10k.zsh"
-    ln -sf "$SRC_DIR/zshenv" "$HOME/.zshenv"
-    ln -sf "$SRC_DIR/zprofile" "$HOME/.zprofile"
-    ln -sf "$SRC_DIR/zshrc" "$HOME/.zshrc"
-    ln -sf "$SRC_DIR"/shellrc/env.d/*.zsh "$HOME/.shellrc/env.d/"
-    #ln -sf "$SRC_DIR"/shellrc/login.d/*.zsh "$HOME/.shellrc/login.d/"
-    ln -sf "$SRC_DIR"/shellrc/rc.d/*.zsh "$HOME/.shellrc/rc.d/"
+if [ "$EG_ENABLE_ZSH" -eq 1 ]; then
+    echo "$EG_ACTION zsh shell files"
+    if [ "$EG_ENABLE_P10K" -eq 1 ]; then
+        install_files "$HOME/.p10k.zsh" "$SRC_DIR/p10k.zsh"
+    fi
+    install_files "$HOME/.zshenv" "$SRC_DIR/zshenv"
+    install_files "$HOME/.zprofile" "$SRC_DIR/zprofile"
+    install_files "$HOME/.zshrc" "$SRC_DIR/zshrc"
+    install_files "$HOME/.shellrc/env.d/" "$SRC_DIR"/shellrc/env.d/*.zsh
+    #install_files "$HOME/.shellrc/login.d/" "$SRC_DIR"/shellrc/login.d/*.zsh
+    install_files "$HOME/.shellrc/rc.d/" "$SRC_DIR"/shellrc/rc.d/*.zsh
 fi
 
-if [ $EG_ENABLE_GIT ]; then
-    echo "linking git config and ignore"
-    ln -sf "$SRC_DIR/gitconfig" "$HOME/.gitconfig"
-    ln -sf "$SRC_DIR/gitignore" "$HOME/.gitignore"
+if [ "$EG_ENABLE_GIT" -eq 1 ]; then
+    echo "$EG_ACTION git config and ignore"
+    install_files "$HOME/.gitconfig" "$SRC_DIR/gitconfig"
+    install_files "$HOME/.gitignore" "$SRC_DIR/gitignore"
 fi
 
-if [ $EG_ENABLE_POWERLINE -eq 1 ]; then
-    echo "linking powerline config"
+if [ "$EG_ENABLE_POWERLINE" -eq 1 ]; then
+    echo "$EG_ACTION powerline config"
     if [ ! -d "$HOME"/.config/powerline/colorschemes/tmux/ ]; then
         echo "creating powerline colorschemes folder"
         mkdir -p "$HOME"/.config/powerline/colorschemes/tmux/
@@ -124,27 +164,27 @@ if [ $EG_ENABLE_POWERLINE -eq 1 ]; then
         mkdir -p "$HOME"/.config/powerline/segments/
     fi
 
-    ln -sf "$SRC_DIR"/config/powerline/config.json "$HOME"/.config/powerline/config.json
-    ln -sf "$SRC_DIR"/config/powerline/colorschemes/tmux/*.json "$HOME"/.config/powerline/colorschemes/tmux/
-    ln -sf "$SRC_DIR"/config/powerline/themes/tmux/*.json "$HOME"/.config/powerline/themes/tmux/
-    ln -sf "$SRC_DIR"/config/powerline/segments/custom_arch_updates.py "$HOME"/.config/powerline/segments/
+    install_files "$HOME"/.config/powerline/config.json "$SRC_DIR"/config/powerline/config.json
+    install_files "$HOME"/.config/powerline/colorschemes/tmux/ "$SRC_DIR"/config/powerline/colorschemes/tmux/*.json
+    install_files "$HOME"/.config/powerline/themes/tmux/ "$SRC_DIR"/config/powerline/themes/tmux/*.json
+    install_files "$HOME"/.config/powerline/segments/ "$SRC_DIR"/config/powerline/segments/custom_arch_updates.py
 fi
 
-if [ $EG_ENABLE_TMUX -eq 1 ]; then
-    echo "linking tmux config"
-    ln -sf "$SRC_DIR/tmux.conf" "$HOME/.tmux.conf"
+if [ "$EG_ENABLE_TMUX" -eq 1 ]; then
+    echo "$EG_ACTION tmux config"
+    install_files "$HOME/.tmux.conf" "$SRC_DIR/tmux.conf"
 fi
 
-if [ $EG_ENABLE_VIM ]; then
-    echo "linking vim config"
-    ln -sf "$SRC_DIR/gvimrc" "$HOME/.gvimrc"
+if [ "$EG_ENABLE_VIM" -eq 1 ]; then
+    echo "$EG_ACTION vim config"
+    install_files "$HOME/.gvimrc" "$SRC_DIR/gvimrc"
 
     if [ ! -d "$HOME/.vim" ]; then
         echo "creating .vim folder"
         mkdir "$HOME/.vim"
     fi
 
-    ln -sf "$SRC_DIR/vim/colors" "$HOME/.vim/"
-    ln -sf "$SRC_DIR/vim/pack" "$HOME/.vim/"
-    ln -sf "$SRC_DIR/vimrc" "$HOME/.vimrc"
+    install_files "$HOME/.vim/" "$SRC_DIR/vim/colors"
+    install_files "$HOME/.vim/" "$SRC_DIR/vim/pack"
+    install_files "$HOME/.vimrc" "$SRC_DIR/vimrc"
 fi
