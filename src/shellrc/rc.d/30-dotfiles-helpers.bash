@@ -32,18 +32,19 @@ function __eg_prompt_command
 	EG_DATETIME=$(date "+${EG_DATETIME_FORMAT}")
 	EG_LAST_EXIT=""
 	EG_PWD=$(pwd)
-	EG_PWD="${EG_PWD/#$HOME/~/}"
+	EG_PWD="${EG_PWD/$HOME/\~}"
+	EG_HOSTNAME="${HOSTNAME/${EG_DOMAIN_SUFFIX:-}/}"
 
 	case $TERM in
 		xterm*|rxvt*|Eterm)
-			echo -ne "\033]0;${USER}@${HOSTNAME%%.*}:${PWD/$HOME/~}\007"
+			echo -ne "\033]0;${USER}@${EG_HOSTNAME%%.*}:${PWD/$HOME/~}\007"
 		;;
 		screen)
-			echo -ne "\033_${USER}@${HOSTNAME%%.*}:${PWD/$HOME/~}\033\\"
+			echo -ne "\033_${USER}@${EG_HOSTNAME%%.*}:${PWD/$HOME/~}\033\\"
 		;;
 	esac
 
-	local ps1="$EG_TITLEBAR${USER}@${HOSTNAME} [${EG_PWD}]$(__eg_vcs_ps1_display)$(__eg_virtualenv_ps1_display)$(__eg_datetime_display)[$(__eg_loads)]"
+	local ps1="$EG_TITLEBAR${USER}@${EG_HOSTNAME} [${EG_PWD}]$(__eg_vcs_ps1_display)$(__eg_virtualenv_ps1_display)$(__eg_datetime_display)[$(__eg_loads)]"
 
 	if [ "$EG_LAST_EXIT_CODE" -ne 0 ]; then
 		EG_LAST_EXIT=" ($EG_LAST_EXIT_CODE)"

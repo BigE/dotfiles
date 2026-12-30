@@ -4,8 +4,9 @@
 ################################################################################
 # PS1 - override this in ~/.bashrc_ps1, I will import it before exporting PS1
 ################################################################################
+EG_HOSTNAME=${HOSTNAME/${EG_DOMAIN_SUFFIX:-}/}
 
-PS1="${EG_TITLEBAR}\[$BOLD$GREEN\]${USER}\[$BLUE\]@\[$GREEN\]${HOSTNAME}\[$RESET\]"
+PS1="${EG_TITLEBAR}\[$BOLD$GREEN\]${USER}\[$BLUE\]@\[$GREEN\]${EG_HOSTNAME}\[$RESET\]"
 PS1+="\[$BOLD$RED\]\$EG_LAST_EXIT\[$RESET\]"
 PS1+=" \[$BOLD$BLUE\][\[$(__eg_fg_color 102)\]\$EG_PWD\[$BLUE\]]\[$RESET\]"
 PS1+='$([[ -z "$(__eg_vcs_ps1)" ]] || echo -n \[$BOLD$BLUE\] \(\[$TEAL\]$(__eg_vcs_ps1_type):\[$RED\]$(__eg_vcs_ps1)\[$BLUE\]\)\[$RESET\])'
