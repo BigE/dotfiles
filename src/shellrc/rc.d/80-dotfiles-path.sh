@@ -59,4 +59,7 @@ fi
 # ~/.local/bin for local stuffs
 export PATH="./vendor/bin:${HOME}/.composer/vendor/bin:${HOME}/.local/bin:${PATH}"
 
+# node_modules
+export PATH="./node_modules/.bin:${PATH}"
+
 # vim: filetype=sh
