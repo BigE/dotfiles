@@ -4,7 +4,7 @@ DIR="$( CDPATH= cd -- "$( dirname -- "$0" )" && pwd )"
 # Yes, I am slef, not self
 SLEF=$(basename "$0")
 USAGE="
-$SLEF [-h|--help] [--copy] [--disable-bash] [--disable-git] [--disable-p10k]
+$SLEF [-h|--help] [-c|--copy] [--disable-bash] [--disable-git] [--disable-p10k]
 $(printf %${#SLEF}s '') [--disable-powerline] [--disable-tmux] [--disable-zsh]
 
 Simple installer script for my dotfiles. By default all options are enabled and
@@ -13,7 +13,7 @@ the README.md or view the project at https://github.com/BigE/dotfiles for more
 details.
 
     -h|--help           Display this message and exit
-    --copy              Copy files instead of linking them
+    -c|--copy           Copy files instead of linking them
     --disable-bash      Disable installing of bash specific scripts
     --disable-git       Disable installing of git configuration files
     --disable-p10k      Disable installing of p10k config
@@ -74,7 +74,7 @@ for arg in "$@"; do
             echo "$USAGE"
             exit 0;
         ;;
-        --copy)
+        -c|--copy)
             EG_ACTION="copying"
             EG_COPY=1
         ;;
