@@ -89,6 +89,36 @@ if [[ "$EG_VI_MODE" -eq 1 ]]; then
 	bindkey "^R" history-incremental-search-backward
 fi
 
+# incognito mode: toggle isolated in-memory history with `incognito` or Alt+i
+incognito() {
+	if (( ${+ZSH_INCOGNITO} )); then
+		unset ZSH_INCOGNITO
+		fc -P
+	else
+		typeset -g ZSH_INCOGNITO=1
+		fc -p
+	fi
+}
+
+_toggle-incognito() {
+	incognito
+	if (( ! $+functions[p10k] )); then
+		if (( ${+ZSH_INCOGNITO} )); then
+			zle -M "incognito: ON (history isolated)"
+		else
+			zle -M "incognito: OFF (history restored)"
+		fi
+	fi
+	zle reset-prompt
+}
+zle -N _toggle-incognito
+if [[ "$EG_VI_MODE" -eq 1 ]]; then
+	bindkey -M viins '^[i' _toggle-incognito
+	bindkey -M vicmd '^[i' _toggle-incognito
+else
+	bindkey '^[i' _toggle-incognito
+fi
+
 # Override Oh My Zsh's default %n@%m:%~ (which truncates at the first dot)
 # so the idle terminal title keeps subdomains while stripping EG_DOMAIN_SUFFIX
 ZSH_THEME_TERM_TITLE_IDLE="%n@${${(%):-%M}%${EG_DOMAIN_SUFFIX:-}}:%~"

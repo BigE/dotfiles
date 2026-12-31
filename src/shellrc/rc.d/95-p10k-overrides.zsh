@@ -35,6 +35,16 @@ POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=("${(@)POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS:#co
   )
 }
 
+# Add incognito history indicator before per_directory_history.
+() {
+  local idx=$POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS[(i)per_directory_history]
+  POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(
+    "${(@)POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS[1,idx-1]}"
+    incognito
+    "${(@)POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS[idx,-1]}"
+  )
+}
+
 # =============================================================================
 # Multiline frame ornaments
 # =============================================================================
@@ -182,6 +192,22 @@ typeset -g POWERLEVEL9K_CONTEXT_TEMPLATE="%n@${${(%):-%M}%${EG_DOMAIN_SUFFIX:-}}
 
 # Always show context (src/p10k.zsh sets these empty to hide local/non-root context).
 unset POWERLEVEL9K_CONTEXT_{DEFAULT,SUDO}_{CONTENT,VISUAL_IDENTIFIER}_EXPANSION
+
+# =============================================================================
+# Incognito
+# =============================================================================
+
+typeset -g POWERLEVEL9K_INCOGNITO_FOREGROUND=0
+typeset -g POWERLEVEL9K_INCOGNITO_BACKGROUND=5
+typeset -g POWERLEVEL9K_INCOGNITO_ICON='*'
+
+if [[ $POWERLEVEL9K_MODE == (nerdfont-complete|nerdfont-v3) ]]; then
+  typeset -g POWERLEVEL9K_INCOGNITO_ICON='\uf21b'
+fi
+
+function prompt_incognito() {
+  p10k segment -e -c '${ZSH_INCOGNITO:-}' -i "${(g::)POWERLEVEL9K_INCOGNITO_ICON}" -t 'incognito'
+}
 
 # =============================================================================
 # Segment overrides
